@@ -1,0 +1,48 @@
+name: Deploy test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: gd, pdo_pgsql
+      - run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+      # The subdomain folder can only be inside public_html, so it gets just the front controller.
+      - env:
+          APP_DIR: ${{ secrets.APP_DIR }}
+        run: |
+          cp -a public web
+          sed -i "s#__DIR__\.'/\.\./#__DIR__.'/../../$APP_DIR#g" web/index.php
+      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          server-dir: ${{ secrets.APP_DIR }}
+          timeout: 120000
+          # The default list also drops .gitignore files, which create the storage folders.
+          exclude: |
+            .git/**
+            .github/**
+            tests/**
+            node_modules/**
+            .env*
+            web/**
+      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./web/
+          server-dir: ${{ secrets.WEB_DIR }}
