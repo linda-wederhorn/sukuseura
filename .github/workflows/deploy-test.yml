@@ -22,6 +22,20 @@ jobs:
         run: |
           cp -a public web
           sed -i "s#__DIR__\.'/\.\./#__DIR__.'/../../$APP_DIR#g" web/index.php
+      # On a first publish the sync state file is missing, and FTP-Deploy-Action then loses the
+      # connection (ECONNRESET). Create an empty one so it has something to read.
+      - env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}
+          APP_DIR: ${{ secrets.APP_DIR }}
+          WEB_DIR: ${{ secrets.WEB_DIR }}
+        run: |
+          echo '{"description":"seed","version":"1.0.0","generatedTime":0,"data":[]}' > "$RUNNER_TEMP/state.json"
+          for dir in "$APP_DIR" "$WEB_DIR"; do
+            url="ftp://$FTP_SERVER/${dir}.ftp-deploy-sync-state.json"
+            curl -sf --ssl-reqd -u "$FTP_USER" "$url" -o /dev/null ||
+              curl -sS --ssl-reqd --ftp-create-dirs -u "$FTP_USER" -T "$RUNNER_TEMP/state.json" "$url"
+          done
       - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
