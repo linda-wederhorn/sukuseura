@@ -1,9 +1,129 @@
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@font-face {
+    font-family: Italianno;
+    src: url('../fonts/Italianno.woff2') format('woff2');
+    font-display: swap;
+}
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+:root {
+    --tausta: #faf7f2;
+    --pinta: #fff;
+    --teksti: #211e1b;
+    --himmea: #6b645c;
+    --korostus: #a3141b;
+    --viiva: #e6dfd4;
+    --paperi: rgb(240 232 219 / 0.82);
+    --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+}
+
+body {
+    background: var(--tausta);
+    color: var(--teksti);
+    font: 1.0625rem/1.65 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; }
+
+/* Banner */
+header {
+    height: 320px;
+    overflow: hidden;
+    text-align: center;
+    background: linear-gradient(transparent 55%, var(--tausta)), linear-gradient(rgb(240 232 219 / 0.62), rgb(240 232 219 / 0.62)), var(--banneri, none) center / cover, #f0e8db;
+}
+.otsake { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; }
+.otsake img { width: 100px; filter: drop-shadow(0 0 10px #f0e8db) drop-shadow(0 0 18px #f0e8db) drop-shadow(0 0 26px #f0e8db); }
+.nimi, .alanimi { position: relative; isolation: isolate; white-space: nowrap; }
+.nimi { font: 400 100px/1.1 Italianno, cursive; margin-bottom: -0.23em; }
+.nimi span { display: inline-block; padding: 0 0.08em; line-height: 1.1; }
+.alanimi { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; }
+.nimi::before, .alanimi::before { content: ''; position: absolute; z-index: -1; background: #f0e8db; border-radius: 99px; opacity: 0.55; }
+.nimi::before { inset: 22% 4%; filter: blur(34px); }
+.alanimi::before { inset: 0 -0.8rem; filter: blur(14px); }
+
+/* Crest and name in the bars */
+.merkki { display: flex; align-items: center; gap: 0.5rem; transition: opacity 0.25s; }
+.merkki img { width: 30px; }
+.merkki span { display: flex; flex-direction: column; align-items: center; }
+.merkki b { font: 400 2.1rem/0.95 Italianno, cursive; text-shadow: 0 0 8px var(--tausta), 0 0 4px var(--tausta); }
+.merkki small { font-size: 0.7rem; line-height: 1; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; text-shadow: 0 0 6px var(--tausta); }
+
+/* Phone top bar */
+.bar {
+    position: fixed; inset: 0 0 auto; z-index: 5; height: 68px; padding: 0 14px;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.bar .merkki { opacity: 0; visibility: hidden; }
+.ohi .bar, .ohi .linkit { background: linear-gradient(var(--paperi), var(--paperi)), var(--banneri, none) center / cover, #f0e8db; box-shadow: 0 2px 8px rgb(0 0 0 / 0.1); }
+.ohi .merkki { opacity: 1; visibility: visible; }
+.nap {
+    display: inline-flex; flex-direction: column-reverse; align-items: center; justify-content: center; gap: 6px;
+    width: 60px; height: 60px; border: 1.5px solid var(--korostus); border-radius: 50%;
+    background: rgb(250 247 242 / 0.9); color: var(--korostus); font-size: 13px; font-weight: 600; line-height: 1; cursor: pointer;
+}
+
+/* Full-screen phone menu */
+.valikko {
+    position: fixed; inset: 0; z-index: 20; overflow: auto; padding: 84px 2rem; background: #e9dfcc;
+    display: flex; flex-direction: column; align-items: center; justify-content: safe center;
+    opacity: 0; visibility: hidden; transform: translateY(-10px); transition: 0.25s;
+}
+.auki .valikko { opacity: 1; visibility: visible; transform: none; }
+.valikko > a:not(.merkki) { flex: none; padding: 1.1rem 0; font: 600 1.7rem/1 var(--serif); text-align: center; }
+.valikko > a[aria-current]:not(.merkki) { color: var(--korostus); text-decoration: underline 2px; text-underline-offset: 8px; }
+.valikko .merkki { position: absolute; top: 0; left: 14px; height: 68px; opacity: 1; visibility: inherit; }
+.valikko .merkki b, .valikko .merkki small { text-shadow: none; }
+.sulje { position: absolute; top: 4px; right: 14px; background: transparent; }
+
+/* Content */
+.linkit { display: none; }
+.leveys { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; position: relative; }
+.otsikko { font-size: clamp(1.9rem, 6vw, 2.5rem); margin-bottom: 1rem; }
+.ingressi { font-size: 1.25rem; max-width: 36rem; margin-bottom: 1rem; }
+.teksti { max-width: 38rem; overflow-wrap: break-word; }
+.teksti > * + * { margin-top: 1rem; }
+.teksti h2 { font-size: 1.6rem; margin-top: 2.75rem; }
+.teksti h3 { font-size: 1.25rem; margin-top: 2rem; }
+.teksti > h2:first-child { margin-top: 0; }
+.teksti ul { list-style: disc; padding-left: 1.5rem; }
+.teksti ol { list-style: decimal; padding-left: 1.5rem; }
+.teksti blockquote { border-left: 3px solid var(--viiva); padding-left: 1rem; color: var(--himmea); }
+.teksti a, .alalinkit a { color: var(--korostus); text-decoration: underline; text-underline-offset: 0.2em; }
+.kortit, .tuotteet { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); margin: 2rem 0; }
+.kortti { display: block; background: var(--pinta); border: 1px solid var(--viiva); border-radius: 0.75rem; padding: 1.25rem; }
+a.kortti:hover, a.kortti:focus-visible { border-color: var(--korostus); }
+.kortti h2 { color: var(--korostus); font-size: 1.2rem; margin-bottom: 0.25rem; }
+.kortti p { color: var(--himmea); font-size: 0.95rem; }
+.kortti img { width: 100%; border-radius: 0.5rem; margin-bottom: 0.75rem; }
+.kortti .hinta { color: var(--teksti); font-weight: 600; }
+.alalinkit { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 2.5rem; font-size: 0.95rem; }
+
+/* Desktop: a link row under the banner that stays at the top */
+@media (min-width: 48rem) {
+    .bar, .valikko { display: none; }
+    header { height: 390px; padding-bottom: 3rem; }
+    .otsake { display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; align-items: center; column-gap: 1.25rem; }
+    .otsake img { width: 130px; justify-self: end; }
+    .alanimi { grid-column: 1 / -1; justify-self: center; margin-top: 0.4rem; font-size: 1.6rem; }
+    .linkit {
+        position: sticky; top: 0; z-index: 5; min-height: 68px; margin-top: -4.25rem;
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.9rem;
+    }
+    .linkit > a:not(.merkki) { position: relative; white-space: nowrap; font-size: 0.85rem; font-weight: 700; line-height: 2; letter-spacing: 0.12em; text-transform: uppercase; }
+    .linkit > a[aria-current]:not(.merkki) { color: var(--korostus); }
+    .linkit > a[aria-current]:not(.merkki)::after { content: ''; position: absolute; left: 0; right: 0.12em; bottom: 0; height: 2px; background: var(--korostus); }
+    .linkit .merkki { position: absolute; left: 1rem; opacity: 0; visibility: hidden; }
+    .linkit .merkki span { display: none; }
+    .sivu:not(.ohi) .linkit { margin-inline: 2rem; border-block: 1px solid #bfae92; }
+    .ohi .linkit { justify-content: flex-end; padding: 0 0.75rem 0 3.25rem; }
+    .ohi .linkit .merkki { opacity: 1; visibility: visible; }
+    .leveys { padding-top: 2.25rem; }
+}
+
+@media (min-width: 74rem) {
+    .linkit { gap: 2rem; }
+    .linkit > a:not(.merkki) { font-size: 1.1rem; }
+    .linkit .merkki span { display: flex; }
+    .ohi .linkit { padding: 0 1.5rem 0 11.5rem; }
 }

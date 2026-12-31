@@ -4,7 +4,11 @@ on:
   workflow_dispatch:
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
   deploy:
+    needs: test
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -15,6 +19,11 @@ jobs:
         with:
           php-version: '8.4'
           extensions: gd, pdo_pgsql
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
       - run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
       # The subdomain folder can only be inside public_html, so it gets just the front controller.
       - env:
@@ -23,9 +32,14 @@ jobs:
           : "${APP_PATH:?Add the APP_PATH secret: absolute server path of the app folder, ending in /}"
           cp -a public web
           sed -i "s#__DIR__\.'/\.\./#'$APP_PATH#g" web/index.php
+      # Tells cron where the web folder is, so it can copy CSS and JavaScript there.
+      - env:
+          APP_DIR: ${{ secrets.APP_DIR }}
+          WEB_DIR: ${{ secrets.WEB_DIR }}
+        run: jq -n '{app: env.APP_DIR, web: env.WEB_DIR}' > deploy.json
       # Thousands of small files over FTPS take hours on this host, so the app goes up as one
       # archive that cron.php unpacks.
-      - run: zip -qr "$RUNNER_TEMP/release.zip" . -x '.git/*' '.github/*' 'tests/*' 'web/*' '.env*'
+      - run: zip -qr "$RUNNER_TEMP/release.zip" . -x '.git/*' '.github/*' 'tests/*' 'web/*' 'node_modules/*' '.env*'
       - env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USER: ${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}
@@ -36,6 +50,6 @@ jobs:
           put cron.php "${APP_DIR}cron.php"
           # Renamed only when complete, so cron never unpacks half an upload.
           put "$RUNNER_TEMP/release.zip" "${APP_DIR}release.zip.part" -Q "-RNFR release.zip.part" -Q "-RNTO release.zip"
-          for file in web/index.php web/.htaccess web/robots.txt web/favicon.ico; do
+          for file in web/index.php web/.htaccess web/favicon.ico; do
             put "$file" "${WEB_DIR}${file#web/}"
           done

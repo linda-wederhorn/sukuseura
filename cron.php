@@ -27,4 +27,4 @@ require __DIR__.'/vendor/autoload.php';
 
 $app = require __DIR__.'/bootstrap/app.php';
 
-exit($app->make(Kernel::class)->call('probe:cron'));
+exit($app->make(Kernel::class)->call('app:deploy'));
