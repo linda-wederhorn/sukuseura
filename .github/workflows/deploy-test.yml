@@ -18,10 +18,11 @@ jobs:
       - run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
       # The subdomain folder can only be inside public_html, so it gets just the front controller.
       - env:
-          APP_DIR: ${{ secrets.APP_DIR }}
+          APP_PATH: ${{ secrets.APP_PATH }}
         run: |
+          : "${APP_PATH:?Add the APP_PATH secret: absolute server path of the app folder, ending in /}"
           cp -a public web
-          sed -i "s#__DIR__\.'/\.\./#__DIR__.'/../../$APP_DIR#g" web/index.php
+          sed -i "s#__DIR__\.'/\.\./#'$APP_PATH#g" web/index.php
       # Thousands of small files over FTPS take hours on this host, so the app goes up as one
       # archive that cron.php unpacks.
       - run: zip -qr "$RUNNER_TEMP/release.zip" . -x '.git/*' '.github/*' 'tests/*' 'web/*' '.env*'
