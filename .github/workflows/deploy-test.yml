@@ -36,7 +36,8 @@ jobs:
       - env:
           APP_DIR: ${{ secrets.APP_DIR }}
           WEB_DIR: ${{ secrets.WEB_DIR }}
-        run: jq -n '{app: env.APP_DIR, web: env.WEB_DIR}' > deploy.json
+        run: |
+          jq -n '{app: env.APP_DIR, web: env.WEB_DIR}' > deploy.json
       # Thousands of small files over FTPS take hours on this host, so the app goes up as one
       # archive that cron.php unpacks.
       - run: zip -qr "$RUNNER_TEMP/release.zip" . -x '.git/*' '.github/*' 'tests/*' 'web/*' 'node_modules/*' '.env*'
