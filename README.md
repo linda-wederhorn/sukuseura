@@ -13,6 +13,7 @@ with no SSH and no Node. React (Inertia) and Filament come in the next stages.
 
 The `Deploy test` workflow is run by hand from `main`. Server details live in repository secrets
 (`FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `APP_DIR`, `WEB_DIR`) and in a `.env` file created
-on the server from `env.test.example`. Migrations run from cron through `cron.php`.
+on the server from `env.test.example`. The app is uploaded as one archive, because thousands of small files over FTPS
+are far too slow on this host. `cron.php` unpacks it and runs the migrations.
 
 All names and content in this repository are made up.
